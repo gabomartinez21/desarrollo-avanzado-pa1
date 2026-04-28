@@ -1,0 +1,117 @@
+import { Component, inject } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { CourseService } from '../../../core/services/course.service';
+import { Course } from '../../../shared/models/course.model';
+
+@Component({
+  selector: 'app-course-detail',
+  standalone: true,
+  imports: [CommonModule, RouterLink],
+  template: `
+    <div class="container">
+      @if (course) {
+        <div class="detail-card">
+          <div class="detail-header">
+            <h2>{{ course.nombre }}</h2>
+            <span class="badge" [class.badge-active]="course.activo" [class.badge-inactive]="!course.activo">
+              {{ course.activo ? 'Activo' : 'Inactivo' }}
+            </span>
+          </div>
+
+          <div class="detail-grid">
+            <div class="info-group">
+              <label>Categoría</label>
+              <p>{{ course.categoria }}</p>
+            </div>
+            <div class="info-group">
+              <label>Docente</label>
+              <p>{{ course.docente }}</p>
+            </div>
+            <div class="info-group">
+              <label>Modalidad</label>
+              <p><span class="badge badge-{{ course.modalidad }}">{{ course.modalidad }}</span></p>
+            </div>
+            <div class="info-group">
+              <label>Duración</label>
+              <p>{{ course.duracionHoras }} horas</p>
+            </div>
+            <div class="info-group">
+              <label>Vacantes</label>
+              <p>{{ course.vacantes }}</p>
+            </div>
+            <div class="info-group">
+              <label>Costo</label>
+              <p>S/ {{ course.costo }}</p>
+            </div>
+            <div class="info-group">
+              <label>Fecha de Inicio</label>
+              <p>{{ course.fechaInicio | date:'dd/MM/yyyy' }}</p>
+            </div>
+            <div class="info-group">
+              <label>ID</label>
+              <p>{{ course.id }}</p>
+            </div>
+          </div>
+
+          @if (course.descripcion) {
+            <div class="description">
+              <label>Descripción</label>
+              <p>{{ course.descripcion }}</p>
+            </div>
+          }
+
+          <div class="actions">
+            <a [routerLink]="['/courses/edit', course.id]" class="btn btn-edit">Editar</a>
+            <a routerLink="/courses" class="btn btn-secondary">Volver al Listado</a>
+          </div>
+        </div>
+      } @else {
+        <div class="not-found">
+          <h2>Curso no encontrado</h2>
+          <p>El curso que buscas no existe o fue eliminado.</p>
+          <a routerLink="/courses" class="btn btn-primary">Ver todos los cursos</a>
+        </div>
+      }
+    </div>
+  `,
+  styles: [`
+    .container { padding: 2rem; max-width: 800px; margin: 0 auto; }
+    .detail-card { background: white; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); padding: 2rem; }
+    .detail-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #ecf0f1; padding-bottom: 1rem; margin-bottom: 1.5rem; }
+    .detail-header h2 { margin: 0; color: #2c3e50; }
+    .detail-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem; margin-bottom: 1.5rem; }
+    .info-group label { font-weight: 600; color: #7f8c8d; font-size: 0.85rem; text-transform: uppercase; }
+    .info-group p { margin: 0.25rem 0 0; font-size: 1.1rem; color: #2c3e50; }
+    .description { background: #f8f9fa; padding: 1rem; border-radius: 4px; margin-bottom: 1.5rem; }
+    .description label { font-weight: 600; color: #7f8c8d; font-size: 0.85rem; text-transform: uppercase; display: block; margin-bottom: 0.5rem; }
+    .description p { margin: 0; color: #2c3e50; line-height: 1.6; }
+    .badge { padding: 0.25rem 0.75rem; border-radius: 12px; font-size: 0.85rem; font-weight: 500; }
+    .badge-active { background: #e8f5e9; color: #2e7d32; }
+    .badge-inactive { background: #ffebee; color: #c62828; }
+    .badge-presencial { background: #e8f5e9; color: #2e7d32; }
+    .badge-virtual { background: #e3f2fd; color: #1565c0; }
+    .badge-hibrido { background: #fff3e0; color: #e65100; }
+    .actions { display: flex; gap: 1rem; padding-top: 1rem; border-top: 1px solid #ecf0f1; }
+    .btn { padding: 0.75rem 1.5rem; border-radius: 4px; text-decoration: none; font-size: 1rem; }
+    .btn-edit { background: #f39c12; color: white; }
+    .btn-secondary { background: #95a5a6; color: white; }
+    .btn-primary { background: #3498db; color: white; }
+    .not-found { text-align: center; padding: 3rem; background: white; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+    .not-found h2 { color: #e74c3c; }
+    .not-found p { color: #7f8c8d; }
+  `]
+})
+export class CourseDetailComponent {
+  private route = inject(ActivatedRoute);
+  private courseService = inject(CourseService);
+  private router = inject(Router);
+  course: Course | undefined;
+
+  ngOnInit() {
+    const id = this.route.snapshot.paramMap.get('id');
+    if (id) {
+      this.course = this.courseService.getCourseById(id);
+    }
+  }
+}
