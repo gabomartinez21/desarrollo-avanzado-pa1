@@ -14,7 +14,6 @@ import { Course } from '../../../shared/models/course.model';
 export class CourseDetailComponent {
   private route = inject(ActivatedRoute);
   private courseService = inject(CourseService);
-  private router = inject(Router);
   course: Course | undefined;
 
   ngOnInit() {
